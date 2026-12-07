@@ -213,7 +213,7 @@ python -m pytest -q
 | 验收条款 | 实现 | 测试 |
 | --- | --- | --- |
 | 1. 9 个场景字段映射各有单元测试，超长 thing 截断到 20 字以内 | `app/templates/registry.py`、`app/templates/types.py` | `tests/test_scene_mapping.py`（9 场景参数化 + 截断断言）、`tests/test_types.py`、`tests/test_registry.py` |
-| 2. 额度为 0 不调用微信并记录 skipped_no_quota | ``app/services/dispatch.py`、`app/services/quota.py` | `tests/test_dispatch_quota.py`（断言桩调用数为 0） |
+| 2. 额度为 0 不调用微信并记录 skipped_no_quota | `app/services/dispatch.py`、`app/services/quota.py` | `tests/test_dispatch_quota.py`（断言桩调用数为 0） |
 | 3. 繁忙错误重试 3 次后 failed；43101 不重试且额度清零 | `app/services/dispatch.py` | `tests/test_dispatch_retry.py`（4 次调用、3 次退避、额度归零） |
 | 4. 同一事件重复投递只发送 1 次 | `subscribe_event_receipts` 唯一约束 + `app/services/events.py` | `tests/test_idempotency.py`（串行重复与并发重复） |
 | 5. 9 个场景 payload 均不含手机号、邮箱与金额 | `app/services/content_guard.py` + 注册表白名单字段 | `tests/test_content_guard.py`（9 场景样例扫描 + 脏数据拒绝） |
