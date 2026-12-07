@@ -20,11 +20,11 @@ python -m pytest -p no:warnings -q
 实测输出：
 
 ```
-135 passed in 84.12s (0:01:24)
+136 passed in 102.45s (0:01:42)
 ```
 
-- 用例总数：135
-- 通过：135
+- 用例总数：136
+- 通过：136
 - 失败：0
 - 跳过：0（未配置 Redis 时扫描锁用例会跳过；本次已配置真实 Redis，故全部执行）
 - 退出码：0
@@ -46,6 +46,7 @@ python -m pytest -p no:warnings -q
 | tests/test_schema.py | 4 | 迁移版本、模型与迁移零差异、审计列、result 检查约束 |
 | tests/test_wechat.py | 8 | token 缓存与刷新、send 请求体、错误码、网络错误、非 200、桩记录 |
 | tests/test_scan_lock.py | 1 | Redis 扫描锁互斥与释放（真实 Redis） |
+| tests/test_scene_samples.py | 1 | 离线样例导出：9 场景齐全、两次导出完全一致、不连库 |
 
 ## 3. 验收条款逐条实测
 
@@ -92,9 +93,10 @@ python -m pytest -p no:warnings -q
 - 问卷范围：`test_survey_is_only_sent_to_checked_in_members` 中两名参会者只有已签到者收到消息。
 - 失败可查：`test_failed_send_is_queryable_with_reason` 通过 `GET /api/v1/subscribe-logs?result=failed` 回读 errcode=43101、failure_reason、retry_count。
 - 内部令牌：`test_internal_token_is_enforced` 断言缺少 `X-Internal-Token` 返回 401，携带后返回 200。
+- 离线样例：`test_scene_samples_are_complete_deterministic_and_offline` 断言 9 场景齐全、两次 `build_samples()` 结果一致、`uses_database=false`，且所有关键词命中类型长度上限。
 
 ## 5. 未覆盖与说明
 
-- 未调用生产微信接口：没有客户真实凭据，HTTP 客户端由 `httpx.MockTransport` 覆盖协议形状（URL、access_token 参数、请求体、错误码映射）；接入时配置 `WX_ACCESS_TOKEN` 或 AppID/Secret 即可。
+- 未调用生产微信接口：没有客户真实凭据，HTTP 客户端由 `httpx.MockTransport` 覆盖协议形状（URL、access_token 参数、请求体、错误码映射）；接入时生产配置 AppID/Secret（TokenProvider 换短期 token 并缓存），本地/联调可注入 `WX_ACCESS_TOKEN`。
 - 订阅授权域为本地 `subscribe_quotas` 实现，按 `QuotaPort` 契约可替换为真实域服务。
 - 提醒扫描的定时精度依赖调度器；扫描窗口默认 600 秒 + 300 秒宽限，重复扫描由幂等键兜底。

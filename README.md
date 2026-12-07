@@ -5,13 +5,14 @@
 - 工单编号：2300（S3-MINI-082）
 - 类别：backend
 - 技术栈：Python 3.11 / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 16 / Redis
-- 测试：135 个自动化用例，含真实 PostgreSQL 16 集成测试
+- 测试：136 个自动化用例，含真实 PostgreSQL 16 集成测试
 
 ## 1. 交付内容
 
 | 交付项 | 位置 |
 | --- | --- |
 | 模板注册表（9 场景、字段映射、微信类型规则） | `app/templates/registry.py`、`app/templates/types.py` |
+| 9 场景离线 payload 样例导出（不连库） | `scripts/export_scene_samples.py`、`docs/evidence/scene-samples.json` |
 | 领域事件消费者 | `app/services/events.py` |
 | 每 10 分钟活动提醒扫描 | `app/services/reminders.py`、`app/scheduler.py` |
 | 发送编排（幂等、额度、重试、日志） | `app/services/dispatch.py` |
@@ -58,7 +59,7 @@ scripts/          测试库准备脚本
 | `WX_TPL_BUTLER_REPLY` | 是 | 管家回复模板 ID |
 | `WX_TPL_POST_REVIEW` | 是 | 动态审核结果模板 ID |
 | `WX_TPL_DEACTIVATION_PROGRESS` | 是 | 注销进度模板 ID |
-| `WX_ACCESS_TOKEN` | 否 | 公共组件下发的 access token；存在时优先使用 |
+| `WX_ACCESS_TOKEN` | 否 | 仅供本地桩/联调注入的静态 token；生产由 TokenProvider 用 AppID/Secret 换短期 token 并按 expires_in 缓存（默认 7200 秒、提前 300 秒刷新），token 不写入日志 |
 | `WX_APP_ID` / `WX_APP_SECRET` | 否 | 没有静态 token 时用于换取 token（带缓存） |
 | `WX_API_BASE` | 否 | 微信 API 根地址，默认 `https://api.weixin.qq.com` |
 | `WX_HTTP_TIMEOUT_SECONDS` | 否 | 微信 HTTP 超时，默认 5 |
@@ -122,17 +123,17 @@ python -m app.scheduler
 
 字段键与微信模板关键词一一对应；`thing` 最多 20 字、`phrase` 最多 5 字、`time` 渲染为“YYYY年M月D日 HH:mm”，超长按类型截断（省略号计入长度）。
 
-| 场景 | 含义 | 模板 ID 变量 | 字段映射 | 小程序页面 |
-| --- | --- | --- | --- | --- |
-| signup_result | 报名结果 | WX_TPL_SIGNUP_RESULT | thing1 活动名称；phrase2 报名结果（报名成功/报名失败）；time3 活动时间；thing4 活动地点 | pages/events/detail?event_id= |
-| review_result | 闭门会审核结果 | WX_TPL_REVIEW_RESULT | thing1 活动名称；phrase2 审核结果（审核通过/未通过）；thing3 审核说明；time4 通知时间 | pages/events/detail?event_id= |
-| waitlist_result | 候补结果（成功/未能递补） | WX_TPL_WAITLIST_RESULT | thing1 活动名称；phrase2 候补结果（候补成功/未能递补）；thing3 后续安排；time4 活动时间 | pages/events/detail?event_id= |
-| event_reminder | 活动开始提醒（24 小时/2 小时） | WX_TPL_EVENT_REMINDER | thing1 活动名称；time2 开始时间；thing3 提醒说明（24 小时/2 小时）；thing4 活动地点 | pages/events/detail?event_id= |
-| survey_invite | 问卷邀请（已签到者） | WX_TPL_SURVEY_INVITE | thing1 问卷名称；thing2 所属活动；time3 截止时间；thing4 填写说明 | pages/surveys/fill?survey_id= |
-| handoff_replied | 人工回复 | WX_TPL_HANDOFF_REPLIED | thing1 咨询主题；thing2 回复摘要；time3 回复时间；phrase4 处理状态（已回复） | pages/support/ticket?ticket_id= |
-| butler_reply | 管家回复 | WX_TPL_BUTLER_REPLY | thing1 服务事项；thing2 管家回复；time3 回复时间 | pages/butler/thread?thread_id= |
-| post_review | 动态审核结果 | WX_TPL_POST_REVIEW | thing1 动态标题；phrase2 审核结果（已通过/未通过）；thing3 处理说明；time4 审核时间 | pages/community/post?post_id= |
-| deactivation_progress | 注销进度 | WX_TPL_DEACTIVATION_PROGRESS | character_string1 申请单号；phrase2 当前进度（已提交/审核中/已完成）；thing3 进度说明；time4 更新时间 | pages/account/deactivation?request_id= |
+| 场景 | 含义 | 模板 ID 变量 | 领域事件（变体） | 字段映射 | 小程序页面 |
+| --- | --- | --- | --- | --- | --- |
+| signup_result | 报名结果 | WX_TPL_SIGNUP_RESULT | signup.created | thing1 活动名称；phrase2 报名结果（报名成功/报名失败）；time3 活动时间；thing4 活动地点 | pages/events/detail?event_id= |
+| review_result | 闭门会审核结果 | WX_TPL_REVIEW_RESULT | signup.reviewed | thing1 活动名称；phrase2 审核结果（审核通过/未通过）；thing3 审核说明；time4 通知时间 | pages/events/detail?event_id= |
+| waitlist_result | 候补结果 | WX_TPL_WAITLIST_RESULT | signup.promoted（promoted）/ waitlist.expired（expired） | thing1 活动名称；phrase2 候补结果（候补成功/未能递补）；thing3 后续安排；time4 活动时间 | pages/events/detail?event_id= |
+| event_reminder | 活动开始提醒 | WX_TPL_EVENT_REMINDER | 扫描窗口（24h / 2h） | thing1 活动名称；time2 开始时间；thing3 提醒说明（24 小时/2 小时）；thing4 活动地点 | pages/events/detail?event_id= |
+| survey_invite | 问卷邀请（仅已签到者） | WX_TPL_SURVEY_INVITE | survey.opened | thing1 问卷名称；thing2 所属活动；time3 截止时间；thing4 填写说明 | pages/surveys/fill?survey_id= |
+| handoff_replied | 人工回复 | WX_TPL_HANDOFF_REPLIED | support.replied | thing1 咨询主题；thing2 回复摘要；time3 回复时间；phrase4 处理状态（已回复） | pages/support/ticket?ticket_id= |
+| butler_reply | 管家回复 | WX_TPL_BUTLER_REPLY | butler.reply_ready | thing1 服务事项；thing2 管家回复；time3 回复时间 | pages/butler/thread?thread_id= |
+| post_review | 动态审核结果 | WX_TPL_POST_REVIEW | post.rejected | thing1 动态标题；phrase2 审核结果（已通过/未通过）；thing3 处理说明；time4 审核时间 | pages/community/post?post_id= |
+| deactivation_progress | 注销进度 | WX_TPL_DEACTIVATION_PROGRESS | deactivation.progress | character_string1 申请单号；phrase2 当前进度（已提交/审核中/已完成）；thing3 进度说明；time4 更新时间 | pages/account/deactivation?request_id= |
 
 页面参数使用业务引用号（event_id、survey_id、ticket_id 等），不包含手机号、邮箱、微信号等个人信息。
 
@@ -159,7 +160,7 @@ python -m app.scheduler
 1. 从环境变量解析模板 ID；未配置则记录 failed / template_not_configured，不调用微信。
 2. 注册表渲染字段并校验类型规则；内容安全检查扫描每个字段与 page，命中手机号、邮箱、微信号、金额则 failed / content_policy，不发送、不写原始内容。
 3. 通过成员目录把 member_id 解析为小程序 openid；缺失则 failed / missing_openid，且不占用幂等键。
-4. 以 `(org_id, dedupe_key)` 唯一约束插入 `subscribe_event_receipts` 抢占事件；重复投递直接返回 duplicate，不再发送。
+4. 以 `(org_id, dedupe_key)` 唯一约束插入 `subscribe_event_receipts` 抢占事件，其中 `dedupe_key = 事件类型:事件 id:member_id`（活动提醒为 `event_reminder:事件id:member_id:窗口`）。一个事件类型只路由到一个场景/变体，因此不同场景之间不会互相碰撞；同一事件重复投递会命中唯一约束，直接返回 duplicate，不再发送。
 5. 调用订阅授权域 `consume_quota` 原子扣减；额度为 0 时记录 skipped_no_quota，桩与真实客户端均不被调用。
 6. 调用 `subscribeMessage.send`；系统繁忙（-1、45009、45011）按 0.5s、1s、2s 指数退避重试，最多 3 次（合计 4 次调用）。
 7. 43101（用户拒收或额度不足）不重试，并把该成员该模板的额度清零。
@@ -203,11 +204,36 @@ python -m pytest -q
 ### 9.3 实测结果
 
 - 命令：`python -m pytest -q`
-- 结果：`135 passed`，耗时 84.12 秒（PostgreSQL 16.16 + Redis 3.0.504 实测）
+- 结果：`136 passed`，耗时 102.45 秒（PostgreSQL 16.16 + Redis 3.0.504 实测）
 - 环境：Python 3.11.9、FastAPI 0.115.6、SQLAlchemy 2.0.36、Alembic 1.14.0、psycopg 3.2.3
 - 原始日志：`docs/evidence/pytest.log`
 - 详细报告：`docs/test-report.md`
 
+### 9.4 离线导出 9 场景样例
+
+```bash
+python scripts/export_scene_samples.py    # 不连接 PG/Redis，固定输入，输出确定
+```
+
+输出 `docs/evidence/scene-samples.json`：9 个场景各 1 条 payload 样例（模板 ID 为 demo 值、数据全部虚构），覆盖 thing 截断到 20 字、phrase≤5、time 渲染与 page 路径。signup_result 样例：
+
+```json
+{
+  "scene": "signup_result",
+  "event": "signup.created",
+  "variant": null,
+  "template_id": "demo-template-signup_result",
+  "page": "pages/events/detail?event_id=EV-2026-0918",
+  "keywords": [
+    {"key": "thing1", "type": "thing", "value": "2026 秋季产品设计与增长闭门交流会…", "limit": 20, "within_limit": true},
+    {"key": "phrase2", "type": "phrase", "value": "报名成功", "limit": 5, "within_limit": true},
+    {"key": "time3", "type": "time", "value": "2026年9月18日 19:30", "limit": null, "within_limit": true},
+    {"key": "thing4", "type": "thing", "value": "上海 · 静安设计中心 3F", "limit": 20, "within_limit": true}
+  ]
+}
+```
+
+该脚本只导入模板注册表与字段格式化函数，不打开数据库或 Redis，可直接运行复核；样例 JSON 已随仓库提交。
 ## 10. 验收条款对应
 
 | 验收条款 | 实现 | 测试 |

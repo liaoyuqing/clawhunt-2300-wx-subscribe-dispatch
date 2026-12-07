@@ -1,0 +1,388 @@
+{
+  "source": "scripts/export_scene_samples.py",
+  "offline": true,
+  "uses_database": false,
+  "timezone": "Asia/Shanghai",
+  "note": "Demo template ids and fictional data; no PG or Redis connection is opened.",
+  "scenes": [
+    {
+      "scene": "signup_result",
+      "label": "报名结果",
+      "event": "signup.created",
+      "variant": null,
+      "env_var": "WX_TPL_SIGNUP_RESULT",
+      "template_id": "demo-template-signup_result",
+      "page": "pages/events/detail?event_id=EV-2026-0918",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "活动名称",
+          "value": "2026 秋季产品设计与增长闭门交流会…",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "phrase2",
+          "type": "phrase",
+          "label": "报名结果",
+          "value": "报名成功",
+          "limit": 5,
+          "within_limit": true
+        },
+        {
+          "key": "time3",
+          "type": "time",
+          "label": "活动时间",
+          "value": "2026年9月18日 19:30",
+          "limit": null,
+          "within_limit": true
+        },
+        {
+          "key": "thing4",
+          "type": "thing",
+          "label": "活动地点",
+          "value": "上海 · 静安设计中心 3F",
+          "limit": 20,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "review_result",
+      "label": "闭门会审核结果",
+      "event": "signup.reviewed",
+      "variant": null,
+      "env_var": "WX_TPL_REVIEW_RESULT",
+      "template_id": "demo-template-review_result",
+      "page": "pages/events/detail?event_id=EV-2026-0918",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "活动名称",
+          "value": "2026 秋季产品设计与增长闭门交流会…",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "phrase2",
+          "type": "phrase",
+          "label": "审核结果",
+          "value": "审核通过",
+          "limit": 5,
+          "within_limit": true
+        },
+        {
+          "key": "thing3",
+          "type": "thing",
+          "label": "审核说明",
+          "value": "材料齐全，已通过审核",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time4",
+          "type": "time",
+          "label": "通知时间",
+          "value": "2026年9月10日 14:05",
+          "limit": null,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "waitlist_result",
+      "label": "候补结果",
+      "event": "signup.promoted / waitlist.expired",
+      "variant": "promoted",
+      "env_var": "WX_TPL_WAITLIST_RESULT",
+      "template_id": "demo-template-waitlist_result",
+      "page": "pages/events/detail?event_id=EV-2026-0918",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "活动名称",
+          "value": "2026 秋季闭门交流会",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "phrase2",
+          "type": "phrase",
+          "label": "候补结果",
+          "value": "候补成功",
+          "limit": 5,
+          "within_limit": true
+        },
+        {
+          "key": "thing3",
+          "type": "thing",
+          "label": "后续安排",
+          "value": "名额已释放，请及时确认",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time4",
+          "type": "time",
+          "label": "活动时间",
+          "value": "2026年9月18日 19:30",
+          "limit": null,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "event_reminder",
+      "label": "活动开始提醒",
+      "event": "event starts in 24h / 2h (scheduler window)",
+      "variant": "24h",
+      "env_var": "WX_TPL_EVENT_REMINDER",
+      "template_id": "demo-template-event_reminder",
+      "page": "pages/events/detail?event_id=EV-2026-0918",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "活动名称",
+          "value": "2026 秋季闭门交流会",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time2",
+          "type": "time",
+          "label": "开始时间",
+          "value": "2026年9月18日 19:30",
+          "limit": null,
+          "within_limit": true
+        },
+        {
+          "key": "thing3",
+          "type": "thing",
+          "label": "提醒说明",
+          "value": "活动将在24小时后开始",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "thing4",
+          "type": "thing",
+          "label": "活动地点",
+          "value": "上海 · 静安设计中心 3F",
+          "limit": 20,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "survey_invite",
+      "label": "问卷邀请",
+      "event": "survey.opened",
+      "variant": null,
+      "env_var": "WX_TPL_SURVEY_INVITE",
+      "template_id": "demo-template-survey_invite",
+      "page": "pages/surveys/fill?survey_id=SV-2026-082",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "问卷名称",
+          "value": "闭门会现场体验问卷",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "thing2",
+          "type": "thing",
+          "label": "所属活动",
+          "value": "2026 秋季闭门交流会",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time3",
+          "type": "time",
+          "label": "截止时间",
+          "value": "2026年9月25日 23:59",
+          "limit": null,
+          "within_limit": true
+        },
+        {
+          "key": "thing4",
+          "type": "thing",
+          "label": "填写说明",
+          "value": "约 3 分钟，匿名填写",
+          "limit": 20,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "handoff_replied",
+      "label": "人工回复",
+      "event": "support.replied",
+      "variant": null,
+      "env_var": "WX_TPL_HANDOFF_REPLIED",
+      "template_id": "demo-template-handoff_replied",
+      "page": "pages/support/ticket?ticket_id=TK-2026-0451",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "咨询主题",
+          "value": "关于活动签到时间的咨询",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "thing2",
+          "type": "thing",
+          "label": "回复摘要",
+          "value": "签到将于 18:30 开放，请携带报名…",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time3",
+          "type": "time",
+          "label": "回复时间",
+          "value": "2026年9月15日 10:20",
+          "limit": null,
+          "within_limit": true
+        },
+        {
+          "key": "phrase4",
+          "type": "phrase",
+          "label": "处理状态",
+          "value": "已回复",
+          "limit": 5,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "butler_reply",
+      "label": "管家回复",
+      "event": "butler.reply_ready",
+      "variant": null,
+      "env_var": "WX_TPL_BUTLER_REPLY",
+      "template_id": "demo-template-butler_reply",
+      "page": "pages/butler/thread?thread_id=BT-2026-0117",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "服务事项",
+          "value": "行程与接送安排",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "thing2",
+          "type": "thing",
+          "label": "管家回复",
+          "value": "已为您预留 18:00 的接送车辆",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time3",
+          "type": "time",
+          "label": "回复时间",
+          "value": "2026年9月16日 09:10",
+          "limit": null,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "post_review",
+      "label": "动态审核结果",
+      "event": "post.rejected",
+      "variant": null,
+      "env_var": "WX_TPL_POST_REVIEW",
+      "template_id": "demo-template-post_review",
+      "page": "pages/community/post?post_id=PS-2026-0338",
+      "keywords": [
+        {
+          "key": "thing1",
+          "type": "thing",
+          "label": "动态标题",
+          "value": "第一次参加闭门会的三个收获",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "phrase2",
+          "type": "phrase",
+          "label": "审核结果",
+          "value": "未通过",
+          "limit": 5,
+          "within_limit": true
+        },
+        {
+          "key": "thing3",
+          "type": "thing",
+          "label": "处理说明",
+          "value": "含未公开的活动信息，请调整后重试",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time4",
+          "type": "time",
+          "label": "审核时间",
+          "value": "2026年9月12日 16:40",
+          "limit": null,
+          "within_limit": true
+        }
+      ]
+    },
+    {
+      "scene": "deactivation_progress",
+      "label": "注销进度",
+      "event": "deactivation.progress",
+      "variant": null,
+      "env_var": "WX_TPL_DEACTIVATION_PROGRESS",
+      "template_id": "demo-template-deactivation_progress",
+      "page": "pages/account/deactivation?request_id=DA-2026-0009",
+      "keywords": [
+        {
+          "key": "character_string1",
+          "type": "character_string",
+          "label": "申请单号",
+          "value": "DA-2026-0009",
+          "limit": 32,
+          "within_limit": true
+        },
+        {
+          "key": "phrase2",
+          "type": "phrase",
+          "label": "当前进度",
+          "value": "审核中",
+          "limit": 5,
+          "within_limit": true
+        },
+        {
+          "key": "thing3",
+          "type": "thing",
+          "label": "进度说明",
+          "value": "预计 2 个工作日内完成",
+          "limit": 20,
+          "within_limit": true
+        },
+        {
+          "key": "time4",
+          "type": "time",
+          "label": "更新时间",
+          "value": "2026年9月20日 11:00",
+          "limit": null,
+          "within_limit": true
+        }
+      ]
+    }
+  ]
+}
